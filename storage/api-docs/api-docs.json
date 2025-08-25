@@ -1,0 +1,1562 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Online Payment Integration API",
+        "description": "API documentation for Online Payment Integration system with JWT Authentication",
+        "termsOfService": "http://example.com/terms/",
+        "contact": {
+            "name": "API Support",
+            "url": "http://www.example.com/support",
+            "email": "support@example.com"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000/api",
+            "description": "API Server"
+        }
+    ],
+    "paths": {
+        "/v1/auth/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Register a new user",
+                "description": "Create a new user account and return JWT token",
+                "operationId": "58fb87dce972174198f99707c002431d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "User's full name",
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "description": "User's email address",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "description": "User's password (minimum 8 characters)",
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8,
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User registered successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "User registration failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User registration failed"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Login user",
+                "description": "Authenticate user and return JWT token",
+                "operationId": "3ff5fdf1e87b064055e72ef143ecc7c5",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "description": "User's email address",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "description": "User's password",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User logged in successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Invalid email or password"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout user",
+                "description": "Invalidate JWT token and logout user",
+                "operationId": "5df06d8bf07ab28923f168580a1b2323",
+                "responses": {
+                    "200": {
+                        "description": "User logged out successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User logged out successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized - Invalid token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logout failed - invalid token"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/user/profile": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Get user profile",
+                "description": "Get authenticated user's profile information",
+                "operationId": "0ba4bc5444b9889a7368d58083ae970b",
+                "responses": {
+                    "200": {
+                        "description": "User profile retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized - Invalid or expired token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Token is invalid or expired"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/refresh": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Refresh JWT token",
+                "description": "Refresh the JWT token to extend session",
+                "operationId": "677103c0bea7fde2bde481ca0115080f",
+                "responses": {
+                    "200": {
+                        "description": "Token refreshed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Token refreshed successfully"
+                                        },
+                                        "token": {
+                                            "type": "string",
+                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token refresh failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Token refresh failed"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Get all user orders",
+                "description": "Retrieve all orders belonging to the authenticated user",
+                "operationId": "getOrders",
+                "responses": {
+                    "200": {
+                        "description": "Orders retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrdersResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnauthorizedError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Create a new order",
+                "description": "Create a new order for the authenticated user",
+                "operationId": "createOrder",
+                "requestBody": {
+                    "description": "Order creation data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderCreateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Order created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderCreateResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnauthorizedError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/orders/{id}": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Get specific order",
+                "description": "Retrieve a specific order belonging to the authenticated user",
+                "operationId": "getOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnauthorizedError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Order not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderNotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Delete an order",
+                "description": "Delete a specific order belonging to the authenticated user",
+                "operationId": "deleteOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID to delete",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderDeleteResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnauthorizedError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Order not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrderNotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/stripe/checkout": {
+            "post": {
+                "tags": [
+                    "Stripe Payments"
+                ],
+                "summary": "Create Stripe checkout session",
+                "description": "Create a new Stripe checkout session for an existing order",
+                "operationId": "createStripeCheckoutSession",
+                "requestBody": {
+                    "description": "Order information for checkout session",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StripeCheckoutRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Checkout session created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StripeCheckoutResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnauthorizedError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Order not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Stripe API error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StripeErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/stripe/success": {
+            "get": {
+                "tags": [
+                    "Stripe Payments"
+                ],
+                "summary": "Handle successful payment",
+                "description": "Handle successful Stripe payment callback and update order status",
+                "operationId": "stripePaymentSuccess",
+                "parameters": [
+                    {
+                        "name": "session_id",
+                        "in": "query",
+                        "description": "Stripe checkout session ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "cs_test_1234567890"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Payment processed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentSuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Session ID missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionMissingError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Session or payment intent not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SessionNotFoundError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/PaymentIntentNotFoundError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Stripe API error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StripeErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/stripe/cancel": {
+            "get": {
+                "tags": [
+                    "Stripe Payments"
+                ],
+                "summary": "Handle cancelled payment",
+                "description": "Handle cancelled Stripe payment callback and update order status",
+                "operationId": "stripePaymentCancel",
+                "parameters": [
+                    {
+                        "name": "session_id",
+                        "in": "query",
+                        "description": "Stripe checkout session ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "cs_test_1234567890"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Payment cancellation processed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentCancelResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Session ID missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionMissingError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Session not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SessionNotFoundError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Stripe API error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StripeErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServerError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "User": {
+                "title": "User",
+                "description": "User model",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "format": "int64",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "John Doe"
+                            },
+                            "email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "john@example.com"
+                            },
+                            "email_verified_at": {
+                                "type": "string",
+                                "format": "datetime",
+                                "nullable": true
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "datetime"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "format": "datetime"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "AuthResponse": {
+                "title": "Authentication Response",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "message": {
+                                "type": "string",
+                                "example": "User logged in successfully"
+                            },
+                            "user": {
+                                "$ref": "#/components/schemas/User"
+                            },
+                            "token": {
+                                "type": "string",
+                                "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ErrorResponse": {
+                "title": "Error Response",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "message": {
+                                "type": "string",
+                                "example": "Validation failed"
+                            },
+                            "errors": {
+                                "type": "object",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "Order": {
+                "title": "Order",
+                "description": "Order model",
+                "required": [
+                    "id",
+                    "amount",
+                    "currency",
+                    "status",
+                    "created_at",
+                    "updated_at"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "Order ID",
+                                "type": "integer",
+                                "format": "int64",
+                                "example": 1
+                            },
+                            "amount": {
+                                "description": "Order amount",
+                                "type": "number",
+                                "format": "float",
+                                "example": 99.99
+                            },
+                            "currency": {
+                                "description": "Currency code",
+                                "type": "string",
+                                "enum": [
+                                    "USD",
+                                    "EUR",
+                                    "GBP",
+                                    "CAD",
+                                    "AUD"
+                                ],
+                                "example": "USD"
+                            },
+                            "status": {
+                                "description": "Order status",
+                                "type": "string",
+                                "example": "pending"
+                            },
+                            "user_id": {
+                                "description": "User ID",
+                                "type": "integer",
+                                "format": "int64",
+                                "example": 1
+                            },
+                            "created_at": {
+                                "description": "Creation timestamp",
+                                "type": "string",
+                                "format": "date-time",
+                                "example": "2023-01-01T00:00:00.000000Z"
+                            },
+                            "updated_at": {
+                                "description": "Last update timestamp",
+                                "type": "string",
+                                "format": "date-time",
+                                "example": "2023-01-01T00:00:00.000000Z"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "OrdersResponse": {
+                "title": "Orders Response",
+                "description": "Response containing list of orders",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Orders retrieved successfully"
+                            },
+                            "data": {
+                                "properties": {
+                                    "orders": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Order"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "OrderResponse": {
+                "title": "Order Response",
+                "description": "Response containing single order",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Order retrieved successfully"
+                            },
+                            "data": {
+                                "properties": {
+                                    "order": {
+                                        "$ref": "#/components/schemas/Order"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "OrderCreateRequest": {
+                "title": "Order Create Request",
+                "description": "Request payload for creating an order",
+                "required": [
+                    "amount"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "amount": {
+                                "description": "Order amount (required, min: 0.01, max: 999999.99)",
+                                "type": "number",
+                                "format": "float",
+                                "maximum": 999999.99,
+                                "minimum": 0.01,
+                                "example": 99.99
+                            },
+                            "currency": {
+                                "description": "Currency code (optional, defaults to USD)",
+                                "type": "string",
+                                "enum": [
+                                    "USD",
+                                    "EUR",
+                                    "GBP",
+                                    "CAD",
+                                    "AUD"
+                                ],
+                                "example": "USD"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "OrderCreateResponse": {
+                "title": "Order Create Response",
+                "description": "Response after creating an order",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "message": {
+                                "type": "string",
+                                "example": "Order created successfully"
+                            },
+                            "order": {
+                                "$ref": "#/components/schemas/Order"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "OrderNotFoundError": {
+                "title": "Order Not Found Error",
+                "description": "Error response when order is not found",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Order not found"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "OrderDeleteResponse": {
+                "title": "Order Delete Response",
+                "description": "Response after deleting an order",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "success": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Order deleted successfully"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "StripeCheckoutRequest": {
+                "title": "Stripe Checkout Request",
+                "description": "Request payload for creating Stripe checkout session",
+                "required": [
+                    "order_id"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "order_id": {
+                                "description": "ID of the order to create checkout session for",
+                                "type": "integer",
+                                "format": "int64",
+                                "example": 1
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "StripeCheckoutResponse": {
+                "title": "Stripe Checkout Response",
+                "description": "Response after creating checkout session",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Check out Session Created Successfully"
+                            },
+                            "data": {
+                                "properties": {
+                                    "id": {
+                                        "description": "Stripe session ID",
+                                        "type": "string",
+                                        "example": "cs_test_1234567890"
+                                    },
+                                    "url": {
+                                        "description": "Checkout URL",
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://checkout.stripe.com/pay/cs_test_1234567890"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "StripeSession": {
+                "title": "Stripe Session",
+                "description": "Stripe checkout session object",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "example": "cs_test_1234567890"
+                            },
+                            "object": {
+                                "type": "string",
+                                "example": "checkout.session"
+                            },
+                            "amount_total": {
+                                "type": "integer",
+                                "example": 9999
+                            },
+                            "currency": {
+                                "type": "string",
+                                "example": "usd"
+                            },
+                            "customer_email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "user@example.com"
+                            },
+                            "payment_status": {
+                                "type": "string",
+                                "example": "paid"
+                            },
+                            "status": {
+                                "type": "string",
+                                "example": "complete"
+                            },
+                            "url": {
+                                "type": "string",
+                                "format": "url",
+                                "example": "https://checkout.stripe.com/pay/cs_test_1234567890"
+                            },
+                            "metadata": {
+                                "properties": {
+                                    "user_id": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "order_id": {
+                                        "type": "string",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "PaymentSuccessResponse": {
+                "title": "Payment Success Response",
+                "description": "Response when payment is successful",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Payment successful"
+                            },
+                            "data": {
+                                "$ref": "#/components/schemas/StripeSession"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "PaymentCancelResponse": {
+                "title": "Payment Cancel Response",
+                "description": "Response when payment is cancelled",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Payment cancelled"
+                            },
+                            "data": {
+                                "$ref": "#/components/schemas/StripeSession"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "StripeErrorResponse": {
+                "title": "Stripe Error Response",
+                "description": "Error response from Stripe operations",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "error": {
+                                "type": "string",
+                                "example": "Your card was declined."
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "SessionMissingError": {
+                "title": "Session Missing Error",
+                "description": "Error when session ID is missing",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Session ID is missing"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "SessionNotFoundError": {
+                "title": "Session Not Found Error",
+                "description": "Error when session is not found",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Session not found"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "PaymentIntentNotFoundError": {
+                "title": "Payment Intent Not Found Error",
+                "description": "Error when payment intent is not found",
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ServerError"
+                    },
+                    {
+                        "properties": {
+                            "status": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "message": {
+                                "type": "string",
+                                "example": "Payment intent not found"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ValidationError": {
+                "title": "Validation Error",
+                "description": "Validation error response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "The given data was invalid."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "example": {
+                            "email": [
+                                "The email field is required."
+                            ],
+                            "password": [
+                                "The password must be at least 8 characters."
+                            ]
+                        },
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "SuccessResponse": {
+                "title": "Success Response",
+                "description": "Standard success response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Operation completed successfully"
+                    }
+                },
+                "type": "object"
+            },
+            "UnauthorizedError": {
+                "title": "Unauthorized Error",
+                "description": "Unauthorized error response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Unauthorized"
+                    }
+                },
+                "type": "object"
+            },
+            "NotFoundError": {
+                "title": "Not Found Error",
+                "description": "Resource not found error response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Resource not found"
+                    }
+                },
+                "type": "object"
+            },
+            "ServerError": {
+                "title": "Server Error",
+                "description": "Internal server error response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Internal server error"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter JWT Bearer token in format: Bearer {token}",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Orders",
+            "description": "Order management endpoints"
+        },
+        {
+            "name": "Stripe Payments",
+            "description": "Stripe payment processing endpoints"
+        },
+        {
+            "name": "Authentication",
+            "description": "Authentication related endpoints"
+        },
+        {
+            "name": "User",
+            "description": "User management endpoints"
+        }
+    ]
+}
